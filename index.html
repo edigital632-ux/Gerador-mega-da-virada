@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador Mega da Virada 2027</title>
+<style>
+:root{--g:#209869;--gd:#16795a;--b:#005ca9;--o:#f78f1e;--bg:#eef2f5;--t:#2b3a42}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header .logo{background:#fff;color:var(--b);font-weight:900;border-radius:6px;padding:4px 8px;font-size:18px}
+header .logo span{color:var(--o)}
+.hero{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;text-align:center;padding:26px 16px}
+.hero h1{margin:0;font-size:26px}.hero p{margin:6px 0 0;opacity:.9}
+main{max-width:860px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0002;padding:16px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--b);border-left:4px solid var(--o);padding-left:8px}
+button{background:var(--o);color:#fff;border:0;border-radius:6px;padding:12px 16px;font-weight:700;font-size:14px;margin:4px 4px 4px 0;cursor:pointer}
+button.sec{background:var(--b)}button.gr{background:var(--g)}button.ghost{background:#dfe6ea;color:var(--t)}
+input,select,textarea{border:1px solid #b9c5cc;border-radius:6px;padding:8px;font-size:14px;width:90px}
+textarea{width:100%;height:70px}
+.ball{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#4fd1a0,var(--g));color:#fff;font-weight:700;margin:3px;box-shadow:0 2px 3px #0003}
+.ball.v{background:radial-gradient(circle at 30% 30%,#ffc46b,var(--o))}
+.game{padding:10px 0;border-bottom:1px solid #e1e7ea}small,.sm{color:#66777f;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:6px;border-bottom:1px solid #e1e7ea;text-align:left}th{background:#f4f7f9;color:var(--b)}
+.pill{display:inline-block;background:#e6f4ee;color:var(--gd);border-radius:20px;padding:3px 10px;margin:2px;font-size:12.5px;font-weight:700}
+.pill.o{background:#fff1de;color:#b5650a}.pill.b{background:#e3effa;color:var(--b)}
+.insight{background:#f4f9fc;border-left:4px solid var(--b);padding:8px 10px;margin:6px 0;border-radius:4px;font-size:14px}
+footer{text-align:center;color:#66777f;font-size:12px;padding:20px}
+.bar{height:8px;background:#e1e7ea;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+</style></head><body>
+<header><div class="logo">LOTERIAS <span>CAIXA</span></div><div style="font-size:13px">Simulador não oficial</div></header>
+<div class="hero"><h1>🍀 Mega da Virada 2027</h1><p>Análise matemática de todos os sorteios + padrões das Viradas</p></div>
+<main>
+<div class="card"><label><input type="checkbox" id="voz" checked style="width:auto"> 🔊 Voz ligada</label>
+<button class="ghost" onclick="welcome(true)">Ouvir boas-vindas</button><button class="ghost" onclick="speakLast()">🔊 Falar jogos</button><button class="ghost" onclick="stopVoice()">⏹ Parar</button>
+<p class="sm" style="margin:8px 0 0">Aviso: a Mega-Sena é aleatória (chance de 1 em 50.063.860 na aposta simples). O app gera jogos inéditos, bem distribuídos e com base estatística, mas nenhuma análise garante prêmio. Jogue com responsabilidade.</p></div>
+
+<div class="card"><h2>1. Histórico oficial</h2>
+<button class="sec" onclick="loadHistory()">Carregar todos os sorteios</button> <b id="status">não carregado</b>
+<details><summary class="sm">Se falhar: colar histórico (uma linha por sorteio: concurso, data dd/mm/aaaa e 6 dezenas)</summary>
+<textarea id="manual"></textarea><button class="ghost" onclick="loadManual()">Usar texto colado</button></details></div>
+
+<div id="analysis" style="display:none">
+<div class="card"><h2>2. Panorama geral</h2><div id="stats"></div></div>
+<div class="card"><h2>3. 🎆 Padrões das Megas da Virada</h2><div id="virada"></div></div>
+<div class="card"><h2>4. 🤖 Inteligência do app</h2><div id="insights"></div>
+<button class="sec" onclick="askAI()">Pedir análise à IA (AI Horde)</button><div id="ai" class="insight" style="display:none"></div></div>
+</div>
+
+<div class="card"><h2>5. Gerar jogos</h2>
+Qtd. <input id="qtd" type="number" value="6" min="1" max="50">
+Dezenas <select id="dz"><option>6</option><option>7</option><option>8</option><option>9</option></select>
+Janela quentes <input id="win" type="number" value="100"><br>
+Perfil <select id="modo" style="width:auto"><option value="virada">Perfil Mega da Virada</option><option value="geral">Perfil geral (todos os sorteios)</option></select><br>
+<button class="gr" onclick="generate()">Gerar jogos inéditos</button>
+<div id="out"></div></div>
+</main>
+<footer>Projeto independente, sem vínculo com a CAIXA. Jogos inéditos = nenhuma sena já sorteada.</footer>
+
+<script>
+const HORDE_KEY="-FFQvQsqN8fTZerRO5ljKQ"; // chave pública AI Horde
+let draws=[],seen=new Set(),S=null,V=null;
+const key=a=>[...a].sort((x,y)=>x-y).join("-");
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const mean=a=>a.length?sum(a)/a.length:0;
+const sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))||1};
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+"%":"-";
+
+/* ---------- VOZ ---------- */
+let welcomed=false;
+function say(t){return new Promise(res=>{
+ if(!$("voz").checked||!window.speechSynthesis)return res();
+ const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.9;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("pt"));if(v)u.voice=v;
+ u.onend=res;u.onerror=res;speechSynthesis.speak(u)})}
+function stopVoice(){window.speechSynthesis&&speechSynthesis.cancel()}
+function welcome(f){if(welcomed&&!f)return;welcomed=true;say("Bem-vindo ao gerador de Mega da Virada 2027!")}
+document.addEventListener("click",()=>welcome(false),{once:true});
+async function speakGames(g){stopVoice();await say("Vou dizer os números sorteados.");
+ for(let i=0;i<g.length;i++){await say("Jogo "+(i+1)+".");for(const n of g[i]){await say(String(n));await new Promise(r=>setTimeout(r,250))}await new Promise(r=>setTimeout(r,600))}
+ await say("Boa sorte!")}
+function speakLast(){if(!window.lastGames){alert("Gere os jogos primeiro");return}speakGames(window.lastGames)}
+
+/* ---------- DADOS ---------- */
+async function loadHistory(){
+ $("status").textContent="carregando...";
+ for(const u of ["https://loteriascaixa-api.herokuapp.com/api/megasena","https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena"]){
+  try{const j=await (await fetch(u)).json();
+   if(Array.isArray(j)){draws=j.map(d=>({n:+d.concurso,date:d.data||"",d:(d.dezenas||d.listaDezenas).map(Number)})).sort((a,b)=>a.n-b.n);return ready()}}catch(e){}}
+ $("status").textContent="falhou — use o campo de colar histórico"}
+function loadManual(){
+ draws=$("manual").value.split("\n").map((l,i)=>{const dt=(l.match(/\d{2}\/\d{2}\/\d{4}/)||[""])[0];const nums=(l.replace(dt,"").match(/\d+/g)||[]).map(Number);
+  if(nums.length<6)return null;return{n:i+1,date:dt,d:nums.slice(-6)}}).filter(Boolean);ready()}
+function ready(){if(!draws.length)return;seen=new Set(draws.map(x=>key(x.d)));
+ $("status").textContent=draws.length+" sorteios (até o concurso "+draws[draws.length-1].n+")";analyze();
+ $("analysis").style.display="block"}
+
+/* ---------- ANÁLISE ---------- */
+function profile(list){
+ const f=Array(61).fill(0),pr=[];
+ const sums=[],odds=[],cons=[],decs=[],lows=[],spans=[],ends=[],repPrev=[];
+ list.forEach((x,i)=>{const d=[...x.d].sort((a,b)=>a-b);d.forEach(n=>f[n]++);
+  sums.push(sum(d));odds.push(d.filter(n=>n%2).length);
+  let c=0;for(let k=1;k<6;k++)if(d[k]-d[k-1]==1)c++;cons.push(c);
+  decs.push(new Set(d.map(n=>Math.floor((n-1)/10))).size);lows.push(d.filter(n=>n<=30).length);
+  spans.push(d[5]-d[0]);ends.push(new Set(d.map(n=>n%10)).size);
+  if(i>0)repPrev.push(d.filter(n=>list[i-1].d.includes(n)).length)});
+ return{f,sums,odds,cons,decs,lows,spans,ends,repPrev,N:list.length}}
+function dist(a,max){const r=Array(max+1).fill(0);a.forEach(x=>r[x]++);return r}
+
+function analyze(){
+ const W=+$("win").value||100,N=draws.length;
+ const P=profile(draws),freq=P.f,rec=Array(61).fill(0),last=Array(61).fill(-1),pair={};
+ draws.forEach((x,i)=>{x.d.forEach(n=>{last[n]=i;if(i>=N-W)rec[n]++});
+  for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){const k=Math.min(x.d[a],x.d[b])+"-"+Math.max(x.d[a],x.d[b]);pair[k]=(pair[k]||0)+1}});
+ const exp=N*6/60,expW=W*6/60;let chi=0;for(let n=1;n<=60;n++)chi+=(freq[n]-exp)**2/exp;
+ const delay=Array.from({length:61},(_,n)=>n?N-1-last[n]:0);
+ // vira: sorteios de 31/12
+ const vl=draws.filter(x=>/^31\/12\//.test(x.date));
+ const PV=vl.length>=3?profile(vl):null;
+ const sc=Array(61).fill(0),scV=Array(61).fill(0);
+ for(let n=1;n<=60;n++){
+  const zf=(freq[n]-exp)/Math.sqrt(exp*.9),zr=(rec[n]-expW)/Math.sqrt(expW*.9),zd=Math.min(delay[n],40)/10-1;
+  sc[n]=.3*zf+.45*zr+.25*zd;
+  if(PV){const ev=PV.N*6/60;scV[n]=.5*sc[n]+.5*((PV.f[n]-ev)/Math.sqrt(ev*.9))}else scV[n]=sc[n]}
+ S={P,PV,vl,freq,rec,delay,sc,scV,pair,N,exp,chi,W,mean:mean(P.sums),sd:sdev(P.sums)};
+ const top=(f,k=8)=>[...Array(60).keys()].map(i=>i+1).sort((a,b)=>f(b)-f(a)).slice(0,k);
+ const hist=top(n=>freq[n]),hot=top(n=>rec[n]),cold=top(n=>delay[n]);
+ const dfm=(sum(P.repPrev)/P.repPrev.length).toFixed(2);
+ $("stats").innerHTML=`<table><tr><th>Mais frequentes</th><td>${hist.map(n=>`<span class="pill">${n} · ${freq[n]}x</span>`).join("")}</td></tr>
+ <tr><th>🔥 Quentes (últimos ${W})</th><td>${hot.map(n=>`<span class="pill o">${n} · ${rec[n]}x</span>`).join("")}</td></tr>
+ <tr><th>❄️ Mais atrasadas</th><td>${cold.map(n=>`<span class="pill b">${n} · ${delay[n]} sorteios</span>`).join("")}</td></tr>
+ <tr><th>Soma das dezenas</th><td>${S.mean.toFixed(1)} ± ${S.sd.toFixed(1)}</td></tr>
+ <tr><th>Média de ímpares</th><td>${mean(P.odds).toFixed(2)} de 6</td></tr>
+ <tr><th>Repetidas do sorteio anterior</th><td>${dfm} dezenas por sorteio</td></tr>
+ <tr><th>Qui-quadrado</th><td>${chi.toFixed(1)} (limite 5%: 79,1) → ${chi<79.08?"uniforme, compatível com sorteio aleatório":"leve desvio estatístico"}</td></tr></table>`;
+ renderVirada();renderInsights()}
+
+function renderVirada(){
+ const {PV,vl,P}=S,el=$("virada");
+ if(!PV){el.innerHTML="<p class='sm'>Não encontrei datas de 31/12 no histórico. Carregue pela API oficial para ver os padrões das Viradas.</p>";return}
+ const rows=[["Soma das dezenas",mean(PV.sums).toFixed(1)+" ± "+sdev(PV.sums).toFixed(1),S.mean.toFixed(1)+" ± "+S.sd.toFixed(1)],
+ ["Ímpares por sorteio",mean(PV.odds).toFixed(2),mean(P.odds).toFixed(2)],
+ ["Dezenas até 30",mean(PV.lows).toFixed(2),mean(P.lows).toFixed(2)],
+ ["Pares consecutivos",mean(PV.cons).toFixed(2),mean(P.cons).toFixed(2)],
+ ["Dezenas (faixas) diferentes",mean(PV.decs).toFixed(2),mean(P.decs).toFixed(2)],
+ ["Amplitude (maior − menor)",mean(PV.spans).toFixed(1),mean(P.spans).toFixed(1)],
+ ["Finais (0–9) distintos",mean(PV.ends).toFixed(2),mean(P.ends).toFixed(2)]];
+ const od=dist(PV.odds,6),ev=PV.N*6/60;
+ const vtop=[...Array(60).keys()].map(i=>i+1).sort((a,b)=>PV.f[b]-PV.f[a]).slice(0,10);
+ const sb=PV.sums.slice().sort((a,b)=>a-b),q=p=>sb[Math.floor(p*(sb.length-1))];
+ const dc=Array(6).fill(0);vl.forEach(x=>x.d.forEach(n=>dc[Math.floor((n-1)/10)]++));
+ el.innerHTML=`<p class="sm">${vl.length} Megas da Virada encontradas (31/12): concursos ${vl.map(x=>x.n).join(", ")}.</p>
+ <b>Resultado de cada Virada</b><div>${vl.map(x=>`<div class="game" style="padding:4px 0"><span class="sm">${x.date} · ${x.n}</span><br>${x.d.map(n=>`<span class="ball v" style="width:30px;height:30px;font-size:13px">${String(n).padStart(2,"0")}</span>`).join("")}</div>`).join("")}</div>
+ <b>Dezenas mais saídas nas Viradas</b><div>${vtop.map(n=>`<span class="pill o">${n} · ${PV.f[n]}x</span>`).join("")}</div>
+ <p class="sm">Esperado por acaso: ${ev.toFixed(1)} vezes cada dezena.</p>
+ <b>Perfil da Virada × todos os sorteios</b>
+ <table><tr><th>Medida</th><th>Virada</th><th>Geral</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
+ <b>Faixa típica da soma nas Viradas</b>: ${q(.1)} a ${q(.9)} (mediana ${q(.5)})<br>
+ <b>Distribuição de ímpares (em quantas Viradas)</b>: ${od.map((c,i)=>c?`${i} ímpares: ${c}`:"").filter(Boolean).join(" · ")}<br>
+ <b>Dezenas por faixa</b>: ${dc.map((c,i)=>`${i*10+1}-${i*10+10}: ${pct(c,PV.N*6)}`).join(" · ")}`}
+
+function renderInsights(){
+ const {PV,P}=S,ins=[];
+ ins.push(`Nenhuma dezena foge do esperado de forma significativa (qui-quadrado ${S.chi.toFixed(0)} contra limite 79). Isso é o que se espera de um sorteio honesto.`);
+ const mo=mean(P.odds);ins.push(`Jogos com 2 a 4 ímpares aparecem em ${pct(P.odds.filter(x=>x>=2&&x<=4).length,P.N)} dos sorteios. Misturar pares e ímpares é o padrão mais estável.`);
+ ins.push(`${pct(P.cons.filter(x=>x==0).length,P.N)} dos sorteios não têm números seguidos, e ${pct(P.cons.filter(x=>x>=1).length,P.N)} têm pelo menos um par consecutivo. Por isso o gerador não elimina os consecutivos, só os limita.`);
+ ins.push(`A soma das 6 dezenas fica entre ${Math.round(S.mean-S.sd)} e ${Math.round(S.mean+S.sd)} em cerca de 68% dos sorteios. O gerador mira essa faixa.`);
+ ins.push(`Em média, ${mean(P.repPrev).toFixed(2)} dezenas se repetem do sorteio anterior. Jogos que repetem 0 ou 1 dezena do último sorteio estão dentro do normal.`);
+ if(PV){
+  const dz=mean(PV.decs),gz=mean(P.decs);
+  ins.push(`<b>Padrão das Viradas:</b> soma média ${mean(PV.sums).toFixed(0)} (geral ${S.mean.toFixed(0)}), ${mean(PV.odds).toFixed(1)} ímpares (geral ${mean(P.odds).toFixed(1)}) e ${dz.toFixed(1)} faixas de dezenas distintas (geral ${gz.toFixed(1)}).`);
+  const cnt=Array(61).fill(0);S.vl.forEach(x=>x.d.forEach(n=>cnt[n]++));
+  const rep=[...Array(60).keys()].map(i=>i+1).filter(n=>cnt[n]>=3);
+  if(rep.length)ins.push(`<b>Dezenas que saíram 3 ou mais vezes nas Viradas:</b> ${rep.join(", ")}. Com poucas amostras (${PV.N} Viradas), isso pode ser só coincidência, e o app usa essa informação com peso moderado.`);
+  ins.push(`Com só ${PV.N} Viradas, nenhum padrão é estatisticamente comprovado. O "Perfil Mega da Virada" mistura 50% do histórico geral com 50% do que aconteceu nas Viradas.`)}
+ $("insights").innerHTML=ins.map(t=>`<div class="insight">${t}</div>`).join("")}
+
+/* ---------- GERADOR ---------- */
+function pickWeighted(w,k){const pool=[...Array(60).keys()].map(i=>i+1),res=[];
+ while(res.length<k){let tot=0;pool.forEach(n=>tot+=w[n]);let r=Math.random()*tot,i=0;for(;i<pool.length;i++){r-=w[pool[i]];if(r<=0)break}
+  i=Math.min(i,pool.length-1);res.push(pool[i]);pool.splice(i,1)}return res.sort((a,b)=>a-b)}
+function comb(a,k){const r=[];(function f(s,c){if(c.length==k){r.push(c.slice());return}for(let i=s;i<a.length;i++){c.push(a[i]);f(i+1,c);c.pop()}})(0,[]);return r}
+function allNew(g){return g.length==6?!seen.has(key(g)):comb(g,6).every(x=>!seen.has(key(x)))}
+function scoreGame(g,modo){
+ const ref=(modo=="virada"&&S.PV)?S.PV:S.P,sc=modo=="virada"?S.scV:S.sc;
+ const m=mean(ref.sums),sd=sdev(ref.sums),s6=sum(g)*6/g.length,zs=Math.abs(s6-m)/sd;
+ const odd=g.filter(n=>n%2).length,ratio=Math.abs(odd/g.length-mean(ref.odds)/6);
+ let cons=0;for(let i=1;i<g.length;i++)if(g[i]-g[i-1]==1)cons++;
+ const dec=new Set(g.map(n=>Math.floor((n-1)/10))).size;
+ let ps=0,pc=0;for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){ps+=(S.pair[g[a]+"-"+g[b]]||0);pc++}
+ const pa=ps/pc/(S.N*15/1770),nm=g.reduce((a,n)=>a+sc[n],0)/g.length;
+ const prev=draws[draws.length-1].d,rp=g.filter(n=>prev.includes(n)).length;
+ return -1.2*zs-2*ratio-.8*cons+.6*Math.min(dec,5)+.8*nm-.5*Math.abs(pa-1)-.3*Math.abs(rp-mean(S.P.repPrev))}
+function generate(){
+ if(!S){alert("Carregue o histórico primeiro");return}analyze();
+ const Q=+$("qtd").value,K=+$("dz").value,modo=$("modo").value,sc=modo=="virada"?S.scV:S.sc,w=sc.map(s=>Math.exp(1.2*s)),cand=[];
+ for(let i=0;i<20000;i++){const g=pickWeighted(w,K);if(allNew(g))cand.push({g,s:scoreGame(g,modo)})}
+ cand.sort((a,b)=>b.s-a.s);const ch=[];
+ for(const c of cand){if(ch.every(x=>x.g.filter(n=>c.g.includes(n)).length<=Math.max(2,K-4)))ch.push(c);if(ch.length>=Q)break}
+ $("out").innerHTML=ch.map((c,i)=>`<div class="game"><b>Jogo ${i+1}</b><br>${c.g.map(n=>`<span class="ball">${String(n).padStart(2,"0")}</span>`).join("")}
+ <br><small>soma ${sum(c.g)} · ${c.g.filter(n=>n%2).length} ímpares · score ${c.s.toFixed(2)} · ✔ inédito em ${S.N} sorteios</small></div>`).join("");
+ window.lastGames=ch.map(c=>c.g);speakGames(window.lastGames)}
+
+/* ---------- IA ---------- */
+async function askAI(){
+ const box=$("ai");box.style.display="block";box.textContent="Consultando IA (pode levar ~1 min)...";
+ const {PV,P}=S;
+ const prompt=`Você é um estatístico. Analise em português, em até 8 linhas, padrões da Mega da Virada comparados à Mega-Sena geral, com honestidade (loteria é aleatória). Dados: Virada: ${PV?PV.N:0} sorteios, soma média ${PV?mean(PV.sums).toFixed(0):"?"}, ímpares ${PV?mean(PV.odds).toFixed(1):"?"}, dezenas mais saídas ${PV?[...Array(60).keys()].map(i=>i+1).sort((a,b)=>PV.f[b]-PV.f[a]).slice(0,8).join(","):"?"}. Geral: ${P.N} sorteios, soma média ${S.mean.toFixed(0)}, ímpares ${mean(P.odds).toFixed(1)}, qui-quadrado ${S.chi.toFixed(0)}.`;
+ try{
+  const r=await fetch("https://aihorde.net/api/v2/generate/text/async",{method:"POST",headers:{"Content-Type":"application/json",apikey:HORDE_KEY,"Client-Agent":"megasena-gen:2:user"},body:JSON.stringify({prompt,params:{max_length:350,max_context_length:1200,temperature:.6},models:[]})});
+  const {id}=await r.json();
+  for(let i=0;i<70;i++){await new Promise(r=>setTimeout(r,3000));
+   const s=await (await fetch("https://aihorde.net/api/v2/generate/text/status/"+id)).json();
+   if(s.done){box.innerHTML="<b>🤖 IA:</b><br>"+(s.generations[0].text||"").replace(/\n/g,"<br>");return}
+   box.textContent="Na fila do AI Horde... posição "+(s.queue_position??"?")}
+  box.textContent="A IA demorou, tente de novo."
+ }catch(e){box.textContent="Erro ao falar com a IA: "+e}}
+</script></body></html>
